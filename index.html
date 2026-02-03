@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomodoro Lamp Monitor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1 style="margin: 0;">Pomodoro Lamp Monitor</h1>
+        <button id="logoutBtn" class="btn-modern-outline" style="border-color: #ef4444; color: #ef4444; padding: 6px 14px; width: auto; font-size: 12px;">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+        </button>
+    </div>
+<div class="controls">
+<button id="connect">Connect Device</button>
+<div id="status">Disconnected</div>
+<select id="themeSelect">
+<option value="default">Default</option>
+<option value="student">Student</option>
+</select>
+<select id="modeSelect">
+<option value="serial">Serial (USB)</option>
+<option value="ethernet">WiFi (ESP8266)</option>
+</select>
+<input id="ipInput" type="text" placeholder="192.168.0.50" />
+</div>
+<div class="settings">
+<div class="setting">
+<label>Study Time</label>
+<select id="studySelect"></select>
+<div class="hint">1–60 min</div>
+<div id="studyApplied" class="applied"></div>
+</div>
+<div class="setting">
+<label>Break Time</label>
+<select id="breakSelect"></select>
+<div class="hint">5–15 min</div>
+<div id="breakApplied" class="applied"></div>
+</div>
+</div>
+<div class="display">
+<div id="phase" class="phase">–</div>
+<div id="timer" class="timer">00:00</div>
+</div>
+
+<div class="stats-container">
+    <div class="user-stats">
+        <h3>My Stats</h3>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="label">POINTS</span>
+                <span id="userPoints" class="value">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="label">RANK</span>
+                <span id="userRank" class="value">#--</span>
+            </div>
+        </div>
+        <button id="viewLeaderboardBtn" class="btn-modern-outline" style="margin-top: 15px; width: 100%;">
+            <i class="fas fa-trophy"></i> View Leaderboard
+        </button>
+    </div>
+</div>
+
+<!-- Leaderboard Modal -->
+<div id="leaderboardModal" class="modal hidden">
+    <div class="modal-content">
+        <span id="closeModal" class="close">&times;</span>
+        <h2>Leaderboard</h2>
+        <div class="leaderboard-table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>User</th>
+                        <th>Points</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                    <!-- Leaderboard rows will be inserted here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Quote Modal -->
+<div id="quoteModal" class="modal hidden">
+    <div class="modal-content" style="text-align: center; max-width: 500px;">
+        <span id="closeQuoteModal" class="close">&times;</span>
+        <h2 style="color: #60a5fa; margin-bottom: 20px;">Daily Motivation</h2>
+        <div style="padding: 20px;">
+            <blockquote id="quoteText" style="font-size: 1.4em; font-style: italic; color: #e5e7eb; margin: 0 0 20px 0; line-height: 1.6;">
+                "Quote goes here"
+            </blockquote>
+            <p id="quoteAuthor" style="color: #9ca3af; font-weight: bold; margin-top: 10px; font-size: 1.1em;">
+                - Author
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Logout Confirmation Modal -->
+<div id="logoutModal" class="modal hidden">
+    <div class="modal-content" style="text-align: center; max-width: 400px;">
+        <h2 style="color: #ef4444; margin-bottom: 20px;">Log Out</h2>
+        <p style="color: #e5e7eb; font-size: 1.1em; margin-bottom: 30px;">Are you sure you want to log out?</p>
+        <div class="modal-actions" style="display: flex; justify-content: center; gap: 15px;">
+            <button id="confirmLogoutBtn" class="btn-modern-primary" style="background: linear-gradient(90deg, #ef4444, #b91c1c); width: 100px;">Yes</button>
+            <button id="cancelLogoutBtn" class="btn-modern-outline" style="width: 100px;">No</button>
+        </div>
+    </div>
+</div>
+
+</div>
+<script src="script.js"></script>
+</body>
+</html>

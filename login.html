@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in // Pomodoro Lamp</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="student-tech-theme">
+    <div class="main-container">
+        <div class="auth-card">
+            <!-- Left Side: Branding/Welcome -->
+            <div class="card-side left-branding">
+                <div class="branding-content">
+                    <h1>LEVEL UP</h1>
+                    <h2>YOUR FOCUS</h2>
+                    <p>The ultimate study companion. Sync your lights, track your sessions, and master your time.</p>
+                </div>
+                <!-- Decorative Elements -->
+                <div class="tech-grid-overlay"></div>
+                <div class="glow-orb orb-1"></div>
+                <div class="glow-orb orb-2"></div>
+            </div>
+
+            <!-- Right Side: Login Form -->
+            <div class="card-side right-form">
+                <div id="loginForm" class="form-container">
+                    <h2>Student Login</h2>
+                    <p class="subtitle">Welcome back, ready to grind?</p>
+                    
+                    <form id="formLogin">
+                        <div class="input-group-modern">
+                            <div class="icon-wrapper"><i class="fas fa-user-astronaut"></i></div>
+                            <input type="email" id="loginEmail" required placeholder="Student Email">
+                        </div>
+                        <div class="input-group-modern">
+                            <div class="icon-wrapper"><i class="fas fa-fingerprint"></i></div>
+                            <input type="password" id="loginPassword" required placeholder="Access Key">
+                            <span class="show-pass" id="togglePassword" style="cursor: pointer;">SHOW</span>
+                        </div>
+                        
+                        <div class="form-options">
+                            <label class="remember-me">
+                                <input type="checkbox" id="autoLogin"> Auto-login
+                            </label>
+                            <a href="#" class="forgot-pass">Lost Key?</a>
+                        </div>
+
+                        <button type="submit" class="btn-modern-primary">INITIALIZE</button>
+                        
+                        <div class="divider"><span>OR CONTINUE WITH</span></div>
+                        
+                        <button type="button" class="btn-modern-outline"><i class="fab fa-github"></i> GITHUB</button>
+                    </form>
+                    
+                    <p class="switch-auth">New User? <a href="#" id="showSignup">Register ID</a></p>
+                </div>
+
+                <!-- Signup Form (Hidden initially) -->
+                <div id="signupForm" class="form-container hidden">
+                    <h2>New Recruit</h2>
+                    <p class="subtitle">Join the study session</p>
+                    
+                    <form id="formSignup">
+                        <div class="input-group-modern">
+                            <div class="icon-wrapper"><i class="fas fa-id-card"></i></div>
+                            <input type="text" id="signupName" required placeholder="Username">
+                        </div>
+                        <div class="input-group-modern">
+                            <div class="icon-wrapper"><i class="fas fa-envelope"></i></div>
+                            <input type="email" id="signupEmail" required placeholder="Student Email">
+                        </div>
+                        <div class="input-group-modern">
+                            <div class="icon-wrapper"><i class="fas fa-lock"></i></div>
+                            <input type="password" id="signupPassword" required placeholder="Create Key">
+                        </div>
+
+                        <button type="submit" class="btn-modern-primary">JOIN SESSION</button>
+                    </form>
+                    
+                    <p class="switch-auth">Already a member? <a href="#" id="showLogin">Login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Error Modal -->
+    <div id="errorModal" class="modal hidden">
+        <div class="modal-content" style="text-align: center; max-width: 400px;">
+            <h2 style="color: #ef4444; margin-bottom: 20px;">Access Denied</h2>
+            <p id="errorMessage" style="color: #e5e7eb; font-size: 1.1em; margin-bottom: 30px;">Incorrect email or password</p>
+            <div class="modal-actions" style="display: flex; justify-content: center;">
+                <button id="errorOkBtn" class="btn-modern-primary" style="width: 100px;">OK</button>
+            </div>
+        </div>
+    </div>
+    <!-- Success Modal -->
+    <div id="successModal" class="modal hidden">
+        <div class="modal-content" style="text-align: center; max-width: 400px;">
+            <h2 style="color: #4ade80; margin-bottom: 20px;">Access Granted</h2>
+            <p style="color: #e5e7eb; font-size: 1.1em; margin-bottom: 30px;">Log In Successful</p>
+            <div class="modal-actions" style="display: flex; justify-content: center;">
+                <button id="successOkBtn" class="btn-modern-primary" style="width: 100px; background: linear-gradient(90deg, #4ade80, #22c55e); color: #000;">OK</button>
+            </div>
+        </div>
+    </div>
+    <script src="login.js"></script>
+</body>
+</html>
