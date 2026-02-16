@@ -251,6 +251,7 @@ if (disconnectBtn) {
 
 if (startBtn) {
   startBtn.addEventListener("click", async () => {
+    sessionStarted = true;
     if (mode === "serial") {
       if (!writer) {
         statusEl.textContent = "Serial not connected";
