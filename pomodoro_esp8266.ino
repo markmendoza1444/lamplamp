@@ -108,6 +108,16 @@ void handleConfig() {
     }
   }
 
+  if (doc.containsKey("command")) {
+    const char* cmd = doc["command"];
+    if (strcmp(cmd, "start") == 0) {
+      phase = "study";
+      remainingMs = (long)studyMinutes * 60 * 1000;
+      lastUpdate = millis();
+      updated = true;
+    }
+  }
+
   server.send(200, "application/json", "{\"status\":\"ok\"}");
 }
 

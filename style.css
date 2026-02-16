@@ -361,6 +361,7 @@ body.theme-student .stat-item .value {
     margin: 0 0 5px;
     letter-spacing: -1px;
     background: linear-gradient(90deg, #00f3ff, #bc13fe);
+    background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     text-shadow: 0 0 30px rgba(0, 243, 255, 0.3);

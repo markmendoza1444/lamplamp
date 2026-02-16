@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 
 const PORT = 8080;
 const DB_FILE = path.join(__dirname, 'users.json');
@@ -8,6 +9,18 @@ const DB_FILE = path.join(__dirname, 'users.json');
 // Initialize database file if it doesn't exist
 if (!fs.existsSync(DB_FILE)) {
     fs.writeFileSync(DB_FILE, JSON.stringify([], null, 2));
+}
+
+function getLanIPs() {
+  const nets = os.networkInterfaces();
+  const addrs = [];
+  Object.keys(nets).forEach((name) => {
+    nets[name].forEach((n) => {
+      const familyV4 = typeof n.family === 'string' ? n.family === 'IPv4' : n.family === 4;
+      if (familyV4 && !n.internal) addrs.push(n.address);
+    });
+  });
+  return addrs;
 }
 
 const mimeTypes = {
@@ -51,7 +64,75 @@ const server = http.createServer((req, res) => {
                 const data = body ? JSON.parse(body) : {};
                 const users = JSON.parse(fs.readFileSync(DB_FILE));
 
-                if (pathname === '/api/register') {
+                if (pathname === '/api/ping') {
+                    res.writeHead(200, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify({ status: 'success', ok: true }));
+                } else if (pathname === '/api/lan-info') {
+                    const addresses = getLanIPs();
+                    res.writeHead(200, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify({ status: 'success', addresses }));
+                } else if (pathname === '/api/device-event') {
+                    const { deviceId, email, event, points } = data;
+                    let payload = { status: 'success', received: { deviceId, email, event, points } };
+                    if (typeof points === 'number' && email) {
+                        const idx = users.findIndex(u => u.email === email);
+                        if (idx !== -1) {
+                            users[idx].points = (users[idx].points || 0) + points;
+                            fs.writeFileSync(DB_FILE, JSON.stringify(users, null, 2));
+                            payload.updated = { newTotal: users[idx].points };
+                        } else {
+                            payload.status = 'error';
+                            payload.message = 'User not found';
+                            res.writeHead(404, { 'Content-Type': 'application/json' });
+                            res.end(JSON.stringify(payload));
+                            return;
+                        }
+                    }
+                    res.writeHead(200, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify(payload));
+                } else if (pathname === '/api/link-device') {
+                    const { email, deviceId } = data;
+                    if (!email || !deviceId) {
+                        res.writeHead(400, { 'Content-Type': 'application/json' });
+                        res.end(JSON.stringify({ status: 'error', message: 'Email and deviceId required' }));
+                        return;
+                    }
+                    const owner = users.find(u => Array.isArray(u.devices) && u.devices.includes(deviceId));
+                    if (owner && owner.email !== email) {
+                        res.writeHead(409, { 'Content-Type': 'application/json' });
+                        res.end(JSON.stringify({ status: 'error', message: 'Device already linked to another account' }));
+                        return;
+                    }
+                    const idx = users.findIndex(u => u.email === email);
+                    if (idx === -1) {
+                        res.writeHead(404, { 'Content-Type': 'application/json' });
+                        res.end(JSON.stringify({ status: 'error', message: 'User not found' }));
+                        return;
+                    }
+                    if (!Array.isArray(users[idx].devices)) users[idx].devices = [];
+                    if (!users[idx].devices.includes(deviceId)) users[idx].devices.push(deviceId);
+                    fs.writeFileSync(DB_FILE, JSON.stringify(users, null, 2));
+                    res.writeHead(200, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify({ status: 'success', devices: users[idx].devices }));
+                } else if (pathname === '/api/session-complete') {
+                    const { deviceId, completed } = data;
+                    if (!deviceId) {
+                        res.writeHead(400, { 'Content-Type': 'application/json' });
+                        res.end(JSON.stringify({ status: 'error', message: 'deviceId required' }));
+                        return;
+                    }
+                    const userIndex = users.findIndex(u => Array.isArray(u.devices) && u.devices.includes(deviceId));
+                    if (userIndex === -1) {
+                        res.writeHead(404, { 'Content-Type': 'application/json' });
+                        res.end(JSON.stringify({ status: 'error', message: 'Device not linked' }));
+                        return;
+                    }
+                    const pts = completed ? 5 : 2;
+                    users[userIndex].points = (users[userIndex].points || 0) + pts;
+                    fs.writeFileSync(DB_FILE, JSON.stringify(users, null, 2));
+                    res.writeHead(200, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify({ status: 'success', pointsAdded: pts, newTotal: users[userIndex].points }));
+                } else if (pathname === '/api/register') {
                     if (!data.username || !data.email || !data.password) {
                         res.writeHead(400, { 'Content-Type': 'application/json' });
                         res.end(JSON.stringify({ status: 'error', message: 'Missing fields' }));

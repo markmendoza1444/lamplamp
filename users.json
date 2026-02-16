@@ -4,6 +4,23 @@
     "username": "Mak",
     "email": "marklouissemendoza2810@gmail.com",
     "password": "makmak2028",
+    "points": 0,
+    "devices": [
+      "ESP_54B6D5"
+    ]
+  },
+  {
+    "id": "1770291164770",
+    "username": "sugod",
+    "email": "sugodcodm2028@gmail.com",
+    "password": "Sugod2028",
+    "points": 0
+  },
+  {
+    "id": "1770291487067",
+    "username": "joe",
+    "email": "joey2028@gmail.com",
+    "password": "joe2810",
     "points": 0
   }
 ]

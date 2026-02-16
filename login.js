@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const showSignupBtn = document.getElementById('showSignup');
     const showLoginBtn = document.getElementById('showLogin');
+    const lanInfo = document.getElementById('lanInfo');
     
     const formLogin = document.getElementById('formLogin');
     const formSignup = document.getElementById('formSignup');
@@ -32,9 +33,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const errorOkBtn = document.getElementById('errorOkBtn');
     const errorMessageEl = document.getElementById('errorMessage');
 
+    // LAN Info
+    if (lanInfo) {
+        fetch('/api/lan-info')
+            .then(r => r.json())
+            .then(d => {
+                if (d && d.status === 'success' && Array.isArray(d.addresses) && d.addresses.length) {
+                    lanInfo.textContent = `ESP connect URL: http://${d.addresses[0]}:8080`;
+                } else {
+                    lanInfo.textContent = '';
+                }
+            })
+            .catch(() => {
+                lanInfo.textContent = '';
+            });
+    }
+
     // Success Modal Logic
     const successModal = document.getElementById('successModal');
     const successOkBtn = document.getElementById('successOkBtn');
+    const successMessageEl = document.getElementById('successMessage');
 
     function showError(message, title = "Access Denied") {
         if (errorModal) {
@@ -47,8 +65,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function showSuccess(callback) {
+    function showSuccess(message, callback) {
         if (successModal) {
+            if (successMessageEl) successMessageEl.textContent = message;
             successModal.classList.remove('hidden');
             if (successOkBtn) {
                 // Remove old listeners to prevent multiple clicks
@@ -60,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
         } else {
-            alert("Log In Successful");
+            alert(message);
             if (callback) callback();
         }
     }
@@ -114,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await response.json();
             
             if (data.status === 'success') {
-                showSuccess(() => {
+                showSuccess('Log In Successful', () => {
                     // Handle Auto-login Logic
                     if (autoLogin.checked) {
                         localStorage.setItem('currentUser', JSON.stringify(data.user));
@@ -152,12 +171,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await response.json();
 
             if (data.status === 'success') {
-                alert('ACCOUNT CREATED. PLEASE LOGIN.');
-                signupForm.classList.add('hidden');
-                loginForm.classList.remove('hidden');
-                document.getElementById('loginEmail').value = email;
+                showSuccess('Successfully Created', () => {
+                    signupForm.classList.add('hidden');
+                    loginForm.classList.remove('hidden');
+                    document.getElementById('loginEmail').value = email;
+                });
             } else {
-                alert('REGISTRATION FAILED: ' + data.message);
+                showError('REGISTRATION FAILED: ' + data.message, 'Registration Failed');
             }
         } catch (error) {
             console.error('Error:', error);

@@ -16,6 +16,7 @@
     </div>
 <div class="controls">
 <button id="connect">Connect Device</button>
+<button id="disconnect">Disconnect</button>
 <div id="status">Disconnected</div>
 <select id="themeSelect">
 <option value="default">Default</option>
@@ -26,18 +27,19 @@
 <option value="ethernet">WiFi (ESP8266)</option>
 </select>
 <input id="ipInput" type="text" placeholder="192.168.0.50" />
+<button id="startBtn">Start Session</button>
 </div>
 <div class="settings">
 <div class="setting">
 <label>Study Time</label>
 <select id="studySelect"></select>
-<div class="hint">1–60 min</div>
+<div class="hint">Fixed: 25 min</div>
 <div id="studyApplied" class="applied"></div>
 </div>
 <div class="setting">
 <label>Break Time</label>
 <select id="breakSelect"></select>
-<div class="hint">5–15 min</div>
+<div class="hint">Short: 5 min · Long: 15 min</div>
 <div id="breakApplied" class="applied"></div>
 </div>
 </div>
@@ -62,6 +64,12 @@
         <button id="viewLeaderboardBtn" class="btn-modern-outline" style="margin-top: 15px; width: 100%;">
             <i class="fas fa-trophy"></i> View Leaderboard
         </button>
+        <div style="margin-top: 20px;">
+            <label for="deviceIdInput" class="label">Link ESP32 Device</label>
+            <input id="deviceIdInput" type="text" placeholder="Enter device ID (e.g., esp32-01)" style="width: 100%; padding: 8px; margin-top: 6px;" />
+            <button id="linkDeviceBtn" class="btn-modern-primary" style="margin-top: 8px; width: 100%;">Link Device</button>
+            <div id="linkedDevices" class="hint" style="margin-top: 8px;"></div>
+        </div>
     </div>
 </div>
 

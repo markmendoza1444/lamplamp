@@ -9,6 +9,11 @@ const modeSelect = document.getElementById("modeSelect");
 const ipInput = document.getElementById("ipInput");
 const studySelect = document.getElementById("studySelect");
 const studyAppliedEl = document.getElementById("studyApplied");
+const startBtn = document.getElementById("startBtn");
+const disconnectBtn = document.getElementById("disconnect");
+const deviceIdInput = document.getElementById("deviceIdInput");
+const linkDeviceBtn = document.getElementById("linkDeviceBtn");
+const linkedDevicesEl = document.getElementById("linkedDevices");
 
 // Points & Session Tracking
 let sessionStarted = false;
@@ -65,6 +70,29 @@ function checkSessionStatus(newPhase) {
     previousPhase = newPhase;
 }
 
+async function linkDevice() {
+    const userJson = localStorage.getItem('currentUser') || sessionStorage.getItem('currentUser');
+    if (!userJson) return;
+    const user = JSON.parse(userJson);
+    const deviceId = (deviceIdInput?.value || '').trim();
+    if (!deviceId) return;
+    try {
+        const res = await fetch('/api/link-device', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: user.email, deviceId })
+        });
+        const data = await res.json();
+        if (data.status === 'success' && linkedDevicesEl) {
+            linkedDevicesEl.textContent = `Linked: ${data.devices.join(', ')}`;
+        }
+    } catch (e) {}
+}
+
+if (linkDeviceBtn) {
+    linkDeviceBtn.addEventListener('click', linkDevice);
+}
+
 let port;
 let reader;
 let writer;
@@ -75,9 +103,9 @@ let phase = "";
 let lastRemainingMs = null;
 let lastUpdateTs = null;
 let breakMinutes = 5;
-let studyMinutes = 24;
+let studyMinutes = 25;
 let theme = "student";
-let mode = "serial";
+let mode = "ethernet";
 let pollTimer = null;
 
 function formatTime(ms) {
@@ -173,6 +201,89 @@ function handleLine(line) {
 connectBtn.addEventListener("click", () => {
   connect();
 });
+
+async function disconnectDevice() {
+  if (mode === "serial") {
+    const currentPort = port;
+    port = null;
+    try {
+      if (reader) {
+        await reader.cancel();
+        reader.releaseLock();
+      }
+    } catch {}
+    reader = null;
+    try {
+      if (writer) {
+        writer.releaseLock();
+      }
+    } catch {}
+    writer = null;
+    try {
+      if (currentPort) {
+        await currentPort.close();
+      }
+    } catch {}
+  } else if (mode === "ethernet") {
+    const ip = ipInput.value.trim();
+    if (ip) {
+      try {
+        await fetch(`http://${ip}/config`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ command: "stop" })
+        });
+      } catch {}
+    }
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  }
+  statusEl.textContent = "Disconnected";
+}
+
+if (disconnectBtn) {
+  disconnectBtn.addEventListener("click", () => {
+    disconnectDevice();
+  });
+}
+
+if (startBtn) {
+  startBtn.addEventListener("click", async () => {
+    if (mode === "serial") {
+      if (!writer) {
+        statusEl.textContent = "Serial not connected";
+        return;
+      }
+      const msg = JSON.stringify({ command: "start" }) + "\n";
+      try {
+        await writer.write(new TextEncoder().encode(msg));
+      } catch {
+        statusEl.textContent = "Start failed";
+      }
+    } else if (mode === "ethernet") {
+      const ip = ipInput.value.trim();
+      if (!ip) {
+        statusEl.textContent = "Enter IP";
+        return;
+      }
+      if (!pollTimer) {
+        connectEthernet();
+      }
+      try {
+        await fetch(`http://${ip}/config`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ command: "start" })
+        });
+        statusEl.textContent = "Started";
+      } catch {
+        statusEl.textContent = "Start failed";
+      }
+    }
+  });
+}
 
 function initBreakSelect() {
   for (let m = 5; m <= 15; m++) {
@@ -379,22 +490,21 @@ render();
 updateUserStats(); // Fetch initial stats
 
 function initStudySelect() {
-  for (let m = 1; m <= 60; m++) {
-    const opt = document.createElement("option");
-    opt.value = String(m);
-    opt.textContent = `${m} min`;
-    studySelect.appendChild(opt);
-  }
+  const opt = document.createElement("option");
+  opt.value = "25";
+  opt.textContent = "25 min";
+  studySelect.appendChild(opt);
   studySelect.value = String(studyMinutes);
 }
 
 function initBreakSelect() {
-  for (let m = 5; m <= 15; m++) {
+  const options = [5, 15];
+  options.forEach((m) => {
     const opt = document.createElement("option");
     opt.value = String(m);
     opt.textContent = `${m} min`;
     breakSelect.appendChild(opt);
-  }
+  });
   breakSelect.value = String(breakMinutes);
 }
 
@@ -406,8 +516,11 @@ function initTheme() {
 
 function initMode() {
   const saved = localStorage.getItem("pomodoro_mode");
-  mode = saved || "serial";
+  mode = saved || "ethernet";
   modeSelect.value = mode;
+  if (mode === "serial") {
+    autoConnectSerialIfGranted();
+  }
 }
 
 themeSelect.addEventListener("change", () => {
@@ -419,6 +532,9 @@ themeSelect.addEventListener("change", () => {
 modeSelect.addEventListener("change", () => {
   mode = modeSelect.value;
   localStorage.setItem("pomodoro_mode", mode);
+  if (mode === "serial") {
+    autoConnectSerialIfGranted();
+  }
 });
 
 function connectEthernet() {
@@ -475,3 +591,34 @@ studySelect.addEventListener("change", async () => {
   }
   render();
 });
+
+async function autoConnectSerialIfGranted() {
+  if (!("serial" in navigator)) return;
+  try {
+    const ports = await navigator.serial.getPorts();
+    if (ports && ports.length && !port) {
+      port = ports[0];
+      await port.open({ baudRate: 115200 });
+      reader = port.readable.getReader();
+      writer = port.writable.getWriter();
+      statusEl.textContent = "Connected";
+      readLoop();
+    }
+  } catch {
+    statusEl.textContent = "Connection failed";
+  }
+}
+
+if ("serial" in navigator) {
+  try {
+    navigator.serial.addEventListener("connect", () => {
+      if (mode === "serial") autoConnectSerialIfGranted();
+    });
+    navigator.serial.addEventListener("disconnect", () => {
+      statusEl.textContent = "Disconnected";
+      port = null;
+      reader = null;
+      writer = null;
+    });
+  } catch {}
+}
